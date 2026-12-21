@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function dj() { return request.auth != null && request.auth.token.email == 'djfari@djfari.app'; }
+    function est() { return get(/databases/$(database)/documents/publico/estado).data; }
+    function solo(k) { return request.resource.data.keys().hasOnly(k); }
+    function texto(v, n) { return v is string && v.size() <= n; }
+
+    match /publico/estado { allow get: if true; allow write: if dj(); }
+    match /privado/{d} { allow read, write: if dj(); }
+
+    match /pedidos/{id} {
+      allow get: if true;
+      allow list, delete: if dj();
+      allow create: if dj() || (
+        solo(['name','song','ded','dok','price','at','st','until'])
+        && request.resource.data.st == 'nueva' && request.resource.data.dok == 0
+        && est().open == 1
+        && (request.resource.data.price == est().cfg.price || request.resource.data.price == est().cfg.combo)
+        && texto(request.resource.data.song, 400)
+        && texto(request.resource.data.name, 24)
+        && texto(request.resource.data.ded, 80)
+        && request.resource.data.at is int && request.resource.data.until is int
+        && request.resource.data.until <= request.time.toMillis() + 86400000);
+      allow update: if dj() || (
+        resource.data.st == 'pagar' && request.resource.data.st == 'revisar'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']));
+    }
+    match /pagos/{id} {
+      allow read, write: if dj();
+      allow create: if solo(['payer','at']) && texto(request.resource.data.payer, 40) && request.resource.data.at is int;
+    }
+    match /votos/{id} {
+      allow read, write: if dj();
+      allow create: if solo(['p','at']) && texto(request.resource.data.p, 40) && request.resource.data.at is int;
+    }
+    match /notas/{id} {
+      allow read, write: if dj();
+      allow create: if solo(['n','at']) && request.resource.data.n in [1,2,3] && request.resource.data.at is int;
+    }
+  }
+}
