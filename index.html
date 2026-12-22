@@ -85,7 +85,7 @@ body.led{max-width:none;padding:0 30px}}</style><style>#pub.calm #form,#pub.calm
 <section id="dj">
 <form id="login" class="card" style="margin-top:16px"><h2 style="margin-top:0">Acceso DJ</h2><input id="user" placeholder="Usuario" autocomplete="off"><input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password"><div class="warn" id="err"></div><button class="p" style="width:100%">Entrar</button></form>
 <div id="panel" hidden>
-<div class="row"><button id="open"></button><button id="sound"></button><button id="demo" hidden>Simular petición</button></div>
+<div class="row"><button id="open"></button><button id="sound"></button><button id="full" type="button">⛶ Pantalla completa</button><button id="demo" hidden>Simular petición</button></div>
 <div id="lists"></div>
 <h2>Resumen del evento</h2><div class="card" id="sum"></div>
 <details><summary>⚙️ Ajustes</summary>
@@ -230,6 +230,8 @@ document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
  if(a==='done')r.st='puesta';if(a==='dok')r.dok=1;
  if(a==='vote'&&!me.votes.includes(r.id)){r.v++;me.votes.push(r.id);NET.vote(r.id)}
  draw()};
+$('full').onclick=()=>{const d=document.documentElement;document.fullscreenElement?document.exitFullscreen():(d.requestFullscreen||d.webkitRequestFullscreen).call(d)};
+addEventListener('fullscreenchange',()=>$('full').textContent=document.fullscreenElement?'✕ Salir de pantalla completa':'⛶ Pantalla completa');
 $('open').onclick=()=>{S.open=S.open?0:1;draw()};
 $('sound').onclick=()=>{snd=!snd;ac=ac||new AudioContext();beep();draw()};
 $('demo').onclick=()=>{const l=['Gasolina – Daddy Yankee','Danza Kuduro – Don Omar','La Bicicleta – Vives y Shakira'];add(['Ana','Luis','Caro'][S.seq%3],[l[S.seq%3]],S.seq%2?'Para la mesa del fondo':'');draw()};
