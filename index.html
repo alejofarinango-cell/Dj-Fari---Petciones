@@ -165,19 +165,21 @@ $('send').onclick=()=>{const n=$('name').value.trim(),a=$('song').value.trim().s
  if(act>=S.limit)return say('Ya tienes '+act+' pedidos en camino. Aguanta un ratito 😉');
  me.ids.push(add(n||'Anónimo',b?[a,b]:[a],$('ded').value.trim()).id);['song','song2','ded'].forEach(i=>$(i).value='');$('sug').innerHTML='';party();draw()};
 const STEP={nueva:0,pagar:1,revisar:1,lista:2,sonando:3,puesta:3};
+const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+const tick=()=>document.querySelectorAll('[data-u]').forEach(e=>e.textContent=left(+e.dataset.u));
 function drawPub(){
  const typing=document.activeElement&&document.activeElement.id.startsWith('payer');
  const mine=S.reqs.filter(r=>me.ids.includes(r.id)).reverse(),q=queue();
  const kept=[...document.querySelectorAll('[id^=payer]')].map(i=>[i.id,i.value]);
- if(!typing)$('mine').innerHTML=mine.filter(r=>!['puesta','no','vencida'].includes(r.st)).map(r=>{let x=`<div class="card"><b>${esc(r.song)}</b>`;
+ if(!typing)put($('mine'),mine.filter(r=>!['puesta','no','vencida'].includes(r.st)).map(r=>{let x=`<div class="card"><b>${esc(r.song)}</b>`;
   if(r.st==='no')return x+'<div class="m">Esta vez no se pudo. ¡Prueba con otro tema! 🙌</div></div>';
   if(r.st==='vencida')return x+'<div class="m">Se acabó el tiempo. No se cobra nada.</div></div>';
   x+='<div class="steps">'+['Enviada','Aceptada','Pagada','Sonando'].map((s,i)=>`<i class="${i<=STEP[r.st]?'on':''}">${s}</i>`).join('')+'</div>';
-  if(r.st==='pagar')x+=`<div>${esc(M().msg)}</div><div class="big">$${r.price}</div><div style="text-align:center;margin:8px 0"><b>Paga con Deuna</b><br><img ${QR?'':'hidden'} src="${QR}" alt="QR de Deuna" style="width:220px;max-width:100%;border-radius:12px;margin:6px 0"><div class="m">No necesitas ir a la cabina: paga $${r.price} desde aquí y yo te aviso.</div>${/^https:\/\//i.test(S.deuna)?`<p style="margin-top:8px"><a href="${esc(S.deuna)}" target="_blank" rel="noopener" style="color:#6aa8ff;font-weight:700">Pagar con link de Deuna ›</a></p>`:S.deuna?`<div class="big">${esc(S.deuna)}</div><div class="m">Número de Deuna</div>`:""}</div><div class="m">${S.account?'O transfiere a: '+esc(S.account)+' · ':''}quedan ${left(r.until)}</div><input id="payer${r.id}" placeholder="¿A nombre de quién salió el pago?" maxlength="40" style="margin:8px 0 0"><div class="row"><button class="ok" data-a="sent" data-i="${r.id}">Ya pagué</button></div>`;
+  if(r.st==='pagar')x+=`<div>${esc(M().msg)}</div><div class="big">$${r.price}</div><div style="text-align:center;margin:8px 0"><b>Paga con Deuna</b><br><img ${QR?'':'hidden'} src="${QR}" alt="QR de Deuna" style="width:220px;max-width:100%;border-radius:12px;margin:6px 0"><div class="m">No necesitas ir a la cabina: paga $${r.price} desde aquí y yo te aviso.</div>${/^https:\/\//i.test(S.deuna)?`<p style="margin-top:8px"><a href="${esc(S.deuna)}" target="_blank" rel="noopener" style="color:#6aa8ff;font-weight:700">Pagar con link de Deuna ›</a></p>`:S.deuna?`<div class="big">${esc(S.deuna)}</div><div class="m">Número de Deuna</div>`:""}</div><div class="m">${S.account?'O transfiere a: '+esc(S.account)+' · ':''}quedan <span data-u="${r.until}"></span></div><input id="payer${r.id}" placeholder="¿A nombre de quién salió el pago?" maxlength="40" style="margin:8px 0 0"><div class="row"><button class="ok" data-a="sent" data-i="${r.id}">Ya pagué</button></div>`;
   if(r.st==='revisar')x+='<div class="m">El DJ está revisando tu pago…</div>';
   if(r.st==='lista'){const n=q.indexOf(r);x+=`<div class="m">${n?'Faltan '+n+' para la tuya':'¡La tuya es la siguiente!'}</div>`}
   if(r.st==='puesta')x+='<div class="m">Ya sonó. ¡Gracias! 🎶</div>';
-  return x+'</div>'}).join('');
+  return x+'</div>'}).join(''));
  kept.forEach(([i,v])=>{if($(i))$(i).value=v});
  const r=mine[0];
  const due=mine.find(x=>x.st==='pagar');if(due&&view==='pub'&&shown!==due.id){shown=due.id;party();$('mine').scrollIntoView({behavior:'smooth'})}
@@ -185,22 +187,22 @@ function drawPub(){
  if(!S.open)say('Pausa cortita. Ve pensando tu temazo 🎧',false,1);
  else say(['libre','nueva','lista','puesta'].includes(k)&&(k==='libre'||turn%3)?next():PH[k][turn%PH[k].length],['pagar','lista','sonando'].includes(k),1);
  $('song2').placeholder=`Otra canción (las 2 por $${M().combo})`;
- $('votes').innerHTML=q.map(r=>`<div class="card row" style="margin:0 0 8px"><span style="flex:1">${esc(r.song)}</span><button data-a="vote" data-i="${r.id}" ${me.votes.includes(r.id)?'disabled':''}>👍 ${r.v}</button></div>`).join('');$('vbox').hidden=!q.length;$('rbox').hidden=!S.reqs.some(r=>me.ids.includes(r.id)&&r.st==='puesta');
+ put($('votes'),q.map(r=>`<div class="card row" style="margin:0 0 8px"><span style="flex:1">${esc(r.song)}</span><button data-a="vote" data-i="${r.id}" ${me.votes.includes(r.id)?'disabled':''}>👍 ${r.v}</button></div>`).join(''));$('vbox').hidden=!q.length;$('rbox').hidden=!S.reqs.some(r=>me.ids.includes(r.id)&&r.st==='puesta');
  [...$('rate').children].forEach(b=>b.className=me.rated==b.dataset.r?'p':'');$('social').innerHTML=(S.social.match(/@[\w.]+/g)||[]).map(h=>`<a href="https://www.instagram.com/${h.slice(1)}/" target="_blank" rel="noopener" style="color:var(--m);text-decoration:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px" aria-label="Instagram"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5"/></svg> ${h}</a>`).join(' · ');
  const songs={};S.reqs.filter(r=>r.st!=='no').forEach(r=>{const l=r.song.split(' + ');l.forEach(x=>songs[x]=(songs[x]||0)+1)});
  const top=(t,o,u)=>{const l=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5);return l.length?`<h2>${t}</h2><div class="card">${l.map(([n,c],i)=>`<div class="row" style="margin:2px 0"><span style="flex:1">${['🥇','🥈','🥉','4.','5.'][i]} ${esc(n)}</span><span class="m">×${c}</span></div>`).join('')}</div>`:''};
  $('rank').innerHTML=top('🔥 Las más pedidas',S.top||songs,'pedidos')}
 const btn=(r,a,t,c='')=>`<button class="${c}" data-a="${a}" data-i="${r.id}">${t}</button>`;
 const rep=r=>S.reqs.some(o=>o.id!==r.id&&!['no','vencida'].includes(o.st)&&o.song.toLowerCase()===r.song.toLowerCase())?'<div class="warn">⚠️ Canción repetida</div>':'';
-const card=(r,b)=>`<div class="card"><b>${esc(r.song)}</b><div class="m">${esc(r.name)} · $${r.price}${r.until&&['nueva','pagar'].includes(r.st)?' · ⏱ '+left(r.until):''}${r.v?' · 👍 '+r.v:''}</div>${r.ded?`<div class="m">💬 ${esc(r.ded)}</div>`:''}${rep(r)}<div class="row">${b}${r.ded&&!r.dok?btn(r,'dok','Mostrar dedicatoria'):''}</div></div>`;
+const card=(r,b)=>`<div class="card"><b>${esc(r.song)}</b><div class="m">${esc(r.name)} · $${r.price}${r.until&&['nueva','pagar'].includes(r.st)?' · ⏱ <span data-u="'+r.until+'"></span>':''}${r.v?' · 👍 '+r.v:''}</div>${r.ded?`<div class="m">💬 ${esc(r.ded)}</div>`:''}${rep(r)}<div class="row">${b}${r.ded&&!r.dok?btn(r,'dok','Mostrar dedicatoria'):''}</div></div>`;
 function drawDj(){
  $('open').textContent=S.open?'🟢 Recibiendo':'⏸ En pausa';$('sound').textContent=snd?'🔔 Sonido activo':'🔕 Activar sonido';
  const sec=(t,a,f)=>`<div class="col"><h2>${t} (${a.length})</h2>`+(a.map(r=>card(r,f(r))).join('')||'<div class="m">Nada por ahora.</div>')+'</div>';
  const h=hot();h.forEach(([g])=>{if(!warned[g]){warned[g]=1;beep()}});
  const tops=[...document.querySelectorAll('.col')].map(c=>c.scrollTop);
- $('lists').innerHTML=h.map(([g,c])=>`<div class="card" style="border-color:#27c4ff;margin-top:12px"><b>🔥 La pista pide ${esc(g)}</b><div class="m">${c} pedidos en los últimos 45 minutos</div></div>`).join('')+'<div class="cols">'+sec('1. Nuevas',by('nueva'),r=>btn(r,'yes','Aceptar','p')+btn(r,'free','Cortesía')+btn(r,'no','Rechazar'))
+ put($('lists'),h.map(([g,c])=>`<div class="card" style="border-color:#27c4ff;margin-top:12px"><b>🔥 La pista pide ${esc(g)}</b><div class="m">${c} pedidos en los últimos 45 minutos</div></div>`).join('')+'<div class="cols">'+sec('1. Nuevas',by('nueva'),r=>btn(r,'yes','Aceptar','p')+btn(r,'free','Cortesía')+btn(r,'no','Rechazar'))
  +sec('2. Por cobrar',[...by('revisar'),...by('pagar')],r=>(r.st==='revisar'?'<div style="width:100%">💸 Pagó: <b>'+esc(r.payer||'')+'</b></div><span class="warn">Dice que ya pagó: revisa tu Deuna</span>':'')+btn(r,'paid','Pago recibido','ok')+btn(r,'no','Cancelar'))
- +sec('3. Para poner',[...by('sonando'),...queue()],r=>r.st==='sonando'?btn(r,'done','Ya sonó','ok'):btn(r,'play','▶ Suena ahora','p'))+'</div>';
+ +sec('3. Para poner',[...by('sonando'),...queue()],r=>r.st==='sonando'?btn(r,'done','Ya sonó','ok'):btn(r,'play','▶ Suena ahora','p'))+'</div>');
  document.querySelectorAll('.col').forEach((c,i)=>c.scrollTop=tops[i]||0);
  const paid=S.reqs.filter(r=>r.paidAt),top={};S.reqs.forEach(r=>top[r.song]=(top[r.song]||0)+1);
  const best=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,3);
@@ -208,7 +210,7 @@ function drawDj(){
 function drawLed(){
  const n=by('sonando')[0],q=queue().slice(0,3);
  $('led').innerHTML=`<div style="text-align:center;margin:10px 0"><img src="${$('logo').src}" alt="DJ FARI" style="width:30%"></div><div class="led"><div class="m">AHORA SUENA</div><div class="big">${n?esc(n.song):'DJ FARI en la mezcla'}</div>${n&&n.ded&&n.dok?`<div style="margin-top:10px">💬 ${esc(n.ded)}</div>`:''}</div><div class="card"><b>Siguen</b>${q.map(r=>`<div>${esc(r.song)}</div>`).join('')||'<div class="m">Pide la tuya</div>'}</div><div class="card" style="text-align:center"><b>Pide tu canción 📲</b><img alt="QR para pedir" style="width:200px;border-radius:12px;margin-top:8px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATgAAAE4AQAAAADnBNLHAAABhUlEQVR42u2aQW4EMQgEW/n/n4mSwQ3OwWZuiVKz0mp3zKkEhm5bMXtEHHHE/co4PU/k13rbViI+NHv+W5zMWt+fL34Jsa3A78xPpqZEpwdmrsBvwi/MLCsXfi/zb6VhQoPfq/3vAZgdpCDC78ZPrtafH/rvgF+fZtoEs63B71i/jWXug08N5w4Iv3P+Zc+NKtswQ5F/9/5bDWN13qZJyL8Bv/DsZwGitg3C78bPORjtnecb+J35Vb/1r/Wa/W/Wf91DLOKaiwO/i/5YqKw6mocAv/P8YtWrtf2V9hD5N/IPtFlXG1jy76Z/y4JZHkKTwNTvwD+w6gh1P5D5eeYfSFGTjDm2WRp+5/2varec/OUh0D8m/Kx2bT6r+Vnwu83PFh7bUQjz39h/lh2DqCOklYzwu/vP2lLRPgL8xucfdkx7+6V/TO8fdPnmczj2v/H5b/Ou2jr999X9DZ9+iPn5/f0NSw/Vf/hN7x+4YcjVjP6d918rEPcPzzfwm9w/4F4pccT9pbhPrugUSeeeCawAAAAASUVORK5CYII="></div>`}
-function draw(){save();document.body.className=view==='dj'?'djv':view==='led'?'led':'';drawPub();drawDj();drawLed();['pub','dj','led'].forEach(v=>$(v).hidden=v!==view);document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.v===view?'on':'')}
+function draw(){save();document.body.className=view==='dj'?'djv':view==='led'?'led':'';drawPub();drawDj();drawLed();tick();['pub','dj','led'].forEach(v=>$(v).hidden=v!==view);document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.v===view?'on':'')}
 function cfg(){const f=[['price','Precio 1 canción ($)',1],['combo','Precio combo de 2 ($)',1],['msg','Mensaje al aceptar',1],['ban','Temas o géneros que no pones (separados por coma)',1],['deuna','Número o link de cobro de Deuna'],['account','Datos para la transferencia (quedan en este equipo)'],['social','Tus redes'],['wait','Minutos para aceptar'],['pay','Minutos para pagar'],['limit','Pedidos activos por persona'],['alert','Avisarme cuando un género tenga estos pedidos']];
  $('mode').value=S.mode;$('frases').value=(S.frases||[]).join('\n');$('cfg').innerHTML=f.map(([k,t,m])=>`<label>${t}</label><input data-k="${k}" data-m="${m||''}" value="${esc(m?M()[k]:S[k])}">`).join('')}
 $('frases').onchange=e=>{S.frases=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);save()};
@@ -242,7 +244,7 @@ const route=()=>{view=location.hash==='#dj'?'dj':location.hash==='#led'?'led':'p
 let fx=0,ph=0;const HINTS=['¿Qué canción quieres?','Escribe «Bad Bunny»… 🔥','¿Un reguetón? Prueba «Gasolina»','¿Un perreo? Escríbelo aquí 🔥','Escribe aquí tu temazo 🎶'];
 setInterval(()=>{if(document.activeElement.closest('#form'))return;fx=(fx+1)%5;$('form').className='card'+(fx?' a'+fx:'')},6000);
 setInterval(()=>{$('song').placeholder=HINTS[++ph%HINTS.length]},3000);
-setInterval(()=>{turn++;if(rollover())draw();else drawPub()},20000);
+setInterval(()=>{turn++;if(rollover())draw();else{drawPub();tick()}},20000);
 </script><script type="module">
 const V='https://www.gstatic.com/firebasejs/13.5.1/';
 const DJMAIL='djfari.app',CFG={apiKey:"AIzaSyCRPFTcQcO-szrp4FI2pks9xh9Xb2rwpn8",authDomain:"djfari-peticiones.firebaseapp.com",projectId:"djfari-peticiones",storageBucket:"djfari-peticiones.firebasestorage.app",messagingSenderId:"701455794241",appId:"1:701455794241:web:6cefb9d47f9d3ccecbc6c0"};
