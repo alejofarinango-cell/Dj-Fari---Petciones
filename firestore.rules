@@ -4,6 +4,7 @@ service cloud.firestore {
     function dj() { return request.auth != null && request.auth.token.email == 'djfari@djfari.app'; }
     function est() { return get(/databases/$(database)/documents/publico/estado).data; }
     function solo(k) { return request.resource.data.keys().hasOnly(k); }
+    function extra() { return request.resource.data.get('vip', 0) == 1 ? est().cfg.vip - est().cfg.price : 0; }
     function texto(v, n) { return v is string && v.size() <= n; }
 
     match /publico/estado { allow get: if true; allow write: if dj(); }
@@ -13,10 +14,11 @@ service cloud.firestore {
       allow get: if true;
       allow list, delete: if dj();
       allow create: if dj() || (
-        solo(['name','song','ded','dok','price','at','st','until'])
+        solo(['name','song','ded','dok','price','at','st','until','vip'])
         && request.resource.data.st == 'nueva' && request.resource.data.dok == 0
         && est().open == 1
-        && (request.resource.data.price == est().cfg.price || request.resource.data.price == est().cfg.combo)
+        && request.resource.data.get('vip', 0) in [0, 1]
+        && (request.resource.data.price - extra() == est().cfg.price || request.resource.data.price - extra() == est().cfg.combo)
         && texto(request.resource.data.song, 400)
         && texto(request.resource.data.name, 24)
         && texto(request.resource.data.ded, 80)
