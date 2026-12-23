@@ -148,12 +148,12 @@ const PH={
  puesta:['¡Qué temazo! ¿Vamos por otro? 😎','La noche sigue, pide la siguiente 🔥'],
  no:['Tienes más temazos, prueba con otro 🙌','La siguiente puede ser la buena 😉'],
  vencida:['Todavía hay noche: pídela otra vez 🔥']};
-const FLOW=['¡Wepa! Tu tema pasó el filtro. Ahora ponle flow 🔥','Acho, no es gasto: es inversión en perreo 📈','El DJ dijo que sí. No lo dejes en visto, baby 👀','Tu corillo está ready… ¿y tu canción? 😏'];
+const FLOW=['¡Brutal! Tu tema pasó el filtro. Ahora ponle flow 🔥','Acho, no es gasto: es inversión en perreo 📈','El DJ dijo que sí. No lo dejes en visto, baby 👀','Tu corillo está ready… ¿y tu canción? 😏'];
 PH.libre.push('¡Dímelo, mi gente! ¿Qué vamos a janguear hoy? 🎧','Esto está a fuego, pide la tuya, let\'s go 🚀','Con ese temita se prende el party 🎉');
 PH.nueva.push('Acho, qué brutal ese gusto musical 😎','Tranqui, baby, tu canción viene en camino ⏳','Con ese temita se prende el party 🎉');
 PH.pagar.push(...FLOW);
 PH.lista.push('Tranqui, baby, tu canción viene en camino ⏳');
-PH.sonando.push('¡Wepaaa! Suena lo tuyo, rompe la pista 🕺');
+PH.sonando.push('¡Ahora sí! Suena lo tuyo, rompe la pista 🕺');
 const flow=id=>FLOW[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%FLOW.length];
 let turn=0,shown=0;
 const CANTA=['🎤 ♪ Pide tu temita, no te quedes sentadito, que la pista te reclama un pasito ♪','🎤 ♪ Sube la mano, baja la pena, hoy tu canción es la que suena ♪','🎤 ♪ Una pa’ ti, una pa’ mí, la noche empieza cuando pides aquí ♪','🎤 ♪ Na na na… estoy tarareando «Gasolina». ¿La pedimos? ♪','🎤 ♪ Si me miras bailando, no te rías, que ensayé todo el día ♪','🎤 ♪ Lara lará… se me pegó «Danza Kuduro» 🕺','🎤 ♪ Dale que dale, que no se apague, que con tu tema esto ya se arme ♪'];
