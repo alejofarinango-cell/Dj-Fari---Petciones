@@ -110,7 +110,18 @@ body.djv .tk{padding:6px 8px}body.djv .ded{padding:2px 8px}body.djv .col .tk but
 
 <section id="pub">
 <div id="bot"><svg viewBox="-10 -4 140 164" aria-label="Robot reguetonero con casco de luces y camiseta de DJ FARI"><defs><linearGradient id="neon" x1="0" x2="1"><stop stop-color="#1e7bff"/><stop offset=".5" stop-color="#27c4ff"/><stop offset="1" stop-color="#e8f4ff"/></linearGradient></defs><path d="M43 108h36l8 32H68l-7-20-7 20H35z" fill="#2b3350"/><path d="M34 137h20v10q0 4-4 4H24q-2-11 10-14zM68 137h20q12 3 10 14H72q-4 0-4-4z" fill="#f4f7ff"/><path d="M24 148h30M68 148h30" stroke="url(#neon)" stroke-width="4"/><g stroke="#c9d2ea" stroke-width="9" fill="none" stroke-linecap="round"><path class="armL" d="M40 84Q20 92 18 108"/><path class="armR" d="M82 84q24 2 27-28"/></g><circle class="armL" cx="18" cy="111" r="8" fill="#ffc53d"/><circle class="armR" cx="109" cy="53" r="9" fill="#ffc53d"/><path d="M39 73h44l13 13-9 11-5-4v21H40V93l-5 4-9-11z" fill="#141826" stroke="url(#neon)" stroke-width="3"/><image id="shirt" x="42" y="79" width="38" height="33"/><path d="M49 73q12 10 24 0" fill="none" stroke="#ffc53d" stroke-width="3.5" stroke-dasharray="5 2"/><rect x="30" y="16" width="62" height="56" rx="26" fill="#d9def0"/><rect x="34" y="34" width="54" height="23" rx="11" fill="#0b0d16" stroke="url(#neon)" stroke-width="3"/><rect class="eq" style="animation-delay:0.0s" x="39" y="45" width="4" height="8" rx="2" fill="#1e7bff"/><rect class="eq" style="animation-delay:0.12s" x="47" y="39" width="4" height="14" rx="2" fill="#259fff"/><rect class="eq" style="animation-delay:0.24s" x="55" y="42" width="4" height="11" rx="2" fill="#27c4ff"/><rect class="eq" style="animation-delay:0.36s" x="63" y="38" width="4" height="15" rx="2" fill="#6fd6ff"/><rect class="eq" style="animation-delay:0.48s" x="71" y="43" width="4" height="10" rx="2" fill="#a8e8ff"/><rect class="eq" style="animation-delay:0.6s" x="79" y="40" width="4" height="13" rx="2" fill="#e8f4ff"/><path d="M50 63h22" stroke="#0b0d16" stroke-width="3" stroke-linecap="round"/><path d="M32 30q2-25 29-25t29 25q-29-8-58 0z" fill="url(#neon)"/><path d="M86 24q18-2 24 7-13 4-22-1z" fill="#27c4ff"/><circle cx="61" cy="5" r="3.5" fill="#fff"/><rect x="22" y="32" width="12" height="28" rx="6" fill="#141826"/><rect x="88" y="32" width="12" height="28" rx="6" fill="#141826"/><circle class="led" cx="28" cy="46" r="4" fill="#27e0ff"/><circle class="led" style="animation-delay:.5s" cx="94" cy="46" r="4" fill="#e8f4ff"/><g fill="#fff" font-size="15"><text class="note" x="-4" y="40">♪</text><text class="note" style="animation-delay:.8s" x="110" y="20">♫</text></g></svg><div><div id="say"></div><div class="m" style="margin-top:4px">Tócame si necesitas ayuda</div></div></div>
-<div id="cierre"></div><div id="poll"></div><div class="card" id="form">
+<div id="cierre"></div><div id="poll"></div><div class="card" id="off" hidden style="text-align:center"><div style="font-size:40px">😴</div><div style="font-weight:800;font-size:20px;margin:6px 0">Ahora no estamos recibiendo pedidos</div><div class="m">Vuelve cuando empiece la fiesta. ¡Aquí te esperamos! 🎶</div></div><style>#pub #vipbox{display:flex;align-items:center;gap:12px;padding:10px 16px;margin:0 0 10px;border-radius:999px;background:#07090f;border:1px solid #1f2a44;color:#c9d2e8;font-size:14px;cursor:pointer;transition:.25s}
+#pub #vipbox[hidden]{display:none}
+#pub #vipbox input{appearance:none;-webkit-appearance:none;width:42px;height:24px;margin:0;padding:0;flex:none;border:0;border-radius:99px;background:#232c44;position:relative;cursor:pointer;transition:.25s}
+#pub #vipbox input::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#8b97b5;transition:.25s}
+#pub #vipbox input:checked{background:linear-gradient(90deg,#0b4fd8,#27c4ff);box-shadow:0 0 14px #27c4ff99}
+#pub #vipbox input:checked::after{left:21px;background:#fff}
+#pub #vipbox span{display:flex;flex:1;align-items:center;gap:6px;text-align:left}
+#pub #vipbox b{color:#fff;letter-spacing:1px}
+#pub #vipbox em{margin-left:auto;font-style:normal;font-weight:800;color:#8fd8ff}
+#pub #vipbox:has(input:checked){border-color:#27c4ff;background:#0a1a36;color:#fff}
+#pub .tag{background:linear-gradient(90deg,#0b4fd8,#27c4ff);color:#fff}
+#pub .card.vip{border-color:#27c4ff;box-shadow:0 0 18px #27c4ff55}</style><div class="card" id="form">
 <div style="text-align:center;font-weight:800;font-size:20px;margin-bottom:12px">¿Qué quieres escuchar hoy? 🎧</div>
 <input id="song" placeholder="¿Qué canción quieres?" maxlength="60" autocomplete="off">
 <div id="sug"></div>
@@ -238,8 +249,8 @@ function drawLive(){
 const STEP={nueva:0,pagar:1,revisar:1,lista:2,sonando:3,puesta:3};
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 const tick=()=>document.querySelectorAll('[data-u]').forEach(e=>e.textContent=left(+e.dataset.u));
-// Coleccionables: para sumar uno, subir story-N.jpg (fondo sin canción) y añadir una línea [estilo, color, brillo]. Estilo 0 = derretida con foto, 1 = revista, 2 = derretida sobre fondo oscuro
-const COL=[[0,'#ff3e28','#ff140a'],[0,'#3ca0ff','#0050ff'],[0,'#46eb82','#00aa50'],[0,'#ffbc28','#e67800'],[1,'#e81e22'],[1,'#1c78ff'],[1,'#1ecd69'],[1,'#f5aa14'],[2,'#ff3e28','#aa0a00'],[2,'#3ca0ff','#0032c8'],[2,'#46eb82','#00783c'],[2,'#ffbc28','#a05000']];
+// Coleccionables: para sumar uno, subir story-N.jpg (fondo sin canción) y añadir una línea [estilo, color, brillo]. Estilo 0 = derretida con foto, 1 = revista, 2 = derretida sobre fondo oscuro, 3 = letrero de neón (color del nombre, color de los textos)
+const COL=[[0,'#ff3e28','#ff140a'],[0,'#3ca0ff','#0050ff'],[0,'#46eb82','#00aa50'],[0,'#ffbc28','#e67800'],[1,'#e81e22'],[1,'#1c78ff'],[1,'#1ecd69'],[1,'#f5aa14'],[2,'#ff3e28','#aa0a00'],[2,'#3ca0ff','#0032c8'],[2,'#46eb82','#00783c'],[2,'#ffbc28','#a05000'],[3,'#ff1e37','#2896ff'],[3,'#1482ff','#ffa528'],[3,'#14eb6e','#d2e6ff'],[3,'#ff960f','#2896ff']];
 let hs={song:'',file:null,n:0,k:0};
 const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]};
 function partir(t){const p=t.split(' ');if(t.length<=12||p.length<2)return [t];const n=t.length<=34||p.length<3?2:3;let m;
@@ -255,25 +266,37 @@ function titulo(t,color,top,alto,ancho,gap=22){const [L,x]=lienzo(1080,1200),ls=
 function derretir(L,ax=14,ay=22){const [a,x]=lienzo(1080,1200),[b,y]=lienzo(1080,1200);for(let j=0;j<1200;j+=2)x.drawImage(L,0,j,1080,2,-ax*Math.sin(j/80+1.5),j,1080,2);for(let i=0;i<1080;i+=2)y.drawImage(a,i,0,2,1200,i,-ay*Math.sin(i/108+1),2,1200);return b}
 function artista(x,t,y,px){let sp=12,w;const mide=()=>{x.font=`900 ${px}px SA`;w=[...t].reduce((s,c)=>s+x.measureText(c).width+sp,-sp)};mide();while(w>980&&px>24){px-=2;sp=Math.max(2,sp-1);mide()}
  let p=540-w/2;x.textAlign='left';x.textBaseline='alphabetic';x.shadowColor='#000';x.shadowBlur=18;x.fillStyle='#f2eee6';for(const c of t){x.fillText(c,p,y);p+=x.measureText(c).width+sp}x.shadowBlur=0}
+function tubo(x,t,y,px,color){const n=parseInt(color.slice(1),16),claro='rgb('+[n>>16,n>>8&255,n&255].map(v=>Math.round(v*.18+209))+')';
+ x.font=`${px}px SN`;x.textAlign='center';x.textBaseline='middle';x.lineJoin=x.lineCap='round';
+ x.shadowColor='#000';x.shadowBlur=14;x.fillStyle='rgba(0,0,0,.4)';x.fillText(t,552,y+28);
+ x.shadowColor=color;x.strokeStyle=x.fillStyle=color;x.lineWidth=Math.max(5,px*.045);for(const b of [110,50,20,8]){x.shadowBlur=b;x.strokeText(t,540,y)}
+ x.shadowBlur=0;x.fillStyle=claro;x.fillText(t,540,y)}
+function neon(x,t,art,c1,c2){const ls=partir(t),cabe=(s,px,max)=>{x.font=`${px}px SN`;return Math.min(px,px*max/x.measureText(s).width)};
+ const px=Math.min(...ls.map(l=>cabe(l,230,880))),paso=px*1.08,y0=850-paso*(ls.length-1)/2,fin=y0+paso*(ls.length-1);
+ x.save();x.translate(540,850);x.rotate(-.025);x.translate(-540,-850);
+ tubo(x,'la noche sonó a',y0-px*.5-85,62,c2);ls.forEach((l,i)=>tubo(x,l,y0+i*paso,px,c1));if(art)tubo(x,art,fin+px*.5+85,cabe(art,58,860),c2);x.restore()}
 async function pinta(){const n=++hs.n;hs.file=null;$('hshare').hidden=true;$('himg').removeAttribute('src');$('hnum').textContent='Cargando…';
  const k=hs.k,[estilo,color,brillo]=COL[k];
  try{const img=new Image();img.src=`story-${k+1}.jpg`;const ff=new FontFace('ST','url(font-anton.woff2)'),ar=new FontFace('SA','url(font-inter.woff2)',{weight:'900'});document.fonts.add(ff);document.fonts.add(ar);
-  await Promise.all([img.decode(),ff.load(),ar.load()]);if(n!==hs.n)return;
+  const nf=estilo===3?new FontFace('SN','url(font-neon.woff2)'):null;if(nf)document.fonts.add(nf);
+  await Promise.all([img.decode(),ff.load(),ar.load(),nf&&nf.load()]);if(n!==hs.n)return;
   const [c,x]=lienzo(1080,1920);x.drawImage(img,0,0);
-  const a=hs.song.split(/\s+[–—-]\s+/),art=a.length>1?a.pop():'',t=neto(a.join(' - ').trim()).toUpperCase();
+  const a=hs.song.split(/\s+[–—-]\s+/),art=a.length>1?a.pop():'',nom=neto(a.join(' - ').trim()),t=nom.toUpperCase();
+  if(estilo===3){neon(x,nom,art,color,brillo)}else{
   if(estilo===1){x.drawImage(titulo(t,color,215,360,990),0,0)}else{const L=estilo?derretir(titulo(t,color,350,770,900,36),17,24):derretir(titulo(t,color,185,370,900));x.shadowColor=brillo;x.shadowBlur=55;x.drawImage(L,0,0);x.shadowBlur=25;x.drawImage(L,0,0);x.shadowBlur=0}
-  if(art)artista(x,art.toUpperCase(),[629,643,1239][estilo],estilo===1?44:40);
+  if(art)artista(x,art.toUpperCase(),[629,643,1239][estilo],estilo===1?44:40)}
   c.toBlob(b=>{if(n!==hs.n||!b)return;hs.file=new File([b],'mi-historia-djfari.jpg',{type:'image/jpeg'});URL.revokeObjectURL($('himg').src);$('himg').src=URL.createObjectURL(b);$('hnum').textContent=`✨ Coleccionable ${k+1} de ${COL.length}`;
    $('hshare').hidden=!(navigator.canShare&&navigator.canShare({files:[hs.file]}))},'image/jpeg',.92)}
  catch(e){if(n===hs.n)$('hnum').textContent='No se pudo cargar. Revisa tu internet e intenta otra vez.'}}
 function historia(r){me.col=me.col||{};if(!(r.id in me.col)){me.colN=(me.colN??Math.floor(Math.random()*COL.length))+1;me.col[r.id]=me.colN}hs.k=me.col[r.id]%COL.length;hs.song=r.song;$('hist').hidden=false;draw();pinta()}
 function alerta(n){navigator.vibrate&&navigator.vibrate(n>1?[250,120,250,120,400]:[300]);if(!ac)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),t=ac.currentTime+i*.25;o.frequency.value=700+i*180;o.connect(ac.destination);o.start(t);o.stop(t+.18)}}
 function drawPub(){
+ const off=!!S.vista&&!S.open;$('form').style.display=off?'none':'';$('off').hidden=!off||cerrado();
  const typing=document.activeElement&&document.activeElement.id.startsWith('payer');
  const mine=S.reqs.filter(r=>me.ids.includes(r.id)).reverse(),q=queue();
  $('pub').classList.toggle('calm',mine.some(r=>!['puesta','no','vencida'].includes(r.st)));
  const kept=[...document.querySelectorAll('[id^=payer]')].map(i=>[i.id,i.value]);
- if(!typing)put($('mine'),mine.filter(r=>r.st!=='puesta'&&!(me.seen||[]).includes(r.id)).map(r=>{let x=`<div class="card s-${r.st}${r.vip?' vip':''}">${r.vip?'<span class="tag">⭐ VIP</span> ':''}<b>${esc(r.song)}</b>`;
+ if(!typing)put($('mine'),mine.filter(r=>r.st!=='puesta'&&!(me.seen||[]).includes(r.id)).map(r=>{let x=`<div class="card s-${r.st}${r.vip?' vip':''}">${r.vip?'<span class="tag">⚡ VIP</span> ':''}<b>${esc(r.song)}</b>`;
   if(r.st==='sonando')x+='<div class="big">🔊 ¡Está sonando tu canción!</div>';
   if(r.st==='no')return x+`<div class="big">😕 ${esc(WHY[r.why]||'Esta vez no se pudo')}</div><div class="m">No se te cobra nada. ¡Prueba con otro tema! 🙌</div><div class="row"><button data-a="ok" data-i="${r.id}">Entendido</button></div></div>`;
   if(r.st==='vencida')return x+`<div class="m">Se acabó el tiempo. No se cobra nada.</div><div class="row"><button data-a="ok" data-i="${r.id}">Entendido</button></div></div>`;
@@ -290,9 +313,9 @@ function drawPub(){
  const r=mine[0];
  const due=mine.find(x=>x.st==='pagar');if(due&&view==='pub'&&shown!==due.id){shown=due.id;party();$('mine').scrollIntoView({behavior:'smooth'})}
  const k=r?r.st:'libre';
- if(!S.open)say('Pausa cortita. Ve pensando tu temazo 🎧',false,1);
+ if(!S.open)say('Ahora estoy en descanso 😴 ¡Nos vemos en la fiesta!',false,1);
  else say(['libre','nueva','lista','puesta'].includes(k)&&(k==='libre'||turn%3)?next():PH[k][turn%PH[k].length],['pagar','lista','sonando'].includes(k),1);
- $('vipbox').hidden=!vipx();$('vipbox').lastElementChild.innerHTML=`<b>⭐ VIP</b>: que suene primero (+$${vipx()})`;
+ $('vipbox').hidden=!vipx();$('vipbox').lastElementChild.innerHTML=`<b>⚡ VIP</b> suena primero<em>+$${vipx()}</em>`;
  $('song2').placeholder=`Otra canción (las 2 por $${M().combo})`;
  put($('votes'),q.map(r=>`<div class="card row" style="margin:0 0 8px"><span style="flex:1">${esc(r.song)}</span><button data-a="vote" data-i="${r.id}" ${me.votes.includes(r.id)?'disabled':''}>👍 ${r.v}</button></div>`).join(''));$('vbox').hidden=!q.length;$('rbox').hidden=!S.reqs.some(r=>me.ids.includes(r.id)&&r.st==='puesta');
  [...$('rate').children].forEach(b=>b.className=me.rated==b.dataset.r?'p':'');$('social').innerHTML=(S.social.match(/@[\w.]+/g)||[]).map(h=>`<a href="https://www.instagram.com/${h.slice(1)}/" target="_blank" rel="noopener" style="color:var(--m);text-decoration:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px" aria-label="Instagram"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5"/></svg> ${h}</a>`).join(' · ');
@@ -301,7 +324,7 @@ function drawPub(){
  $('rank').innerHTML=top('🔥 Las más pedidas',S.top||songs,'pedidos')}
 const btn=(r,a,t,c='')=>`<button class="${c}" data-a="${a}" data-i="${r.id}">${t}</button>`;
 const rep=r=>S.reqs.some(o=>o.id!==r.id&&!['no','vencida'].includes(o.st)&&o.song.toLowerCase()===r.song.toLowerCase())?'<div class="warn">⚠️ Canción repetida</div>':'';
-const card=(r,b)=>`<div class="card tk${r.vip?' vip':''}"><div class="top"><div class="ttl">${r.vip?'<span class="tag">⭐ VIP</span> ':''}${esc(r.song)}</div><div class="price">${r.free?'🎁':'$'+r.price}</div></div><div class="m">🙋 ${esc(r.name)}${r.until&&['nueva','pagar'].includes(r.st)?' · ⏱ <span data-u="'+r.until+'"></span>':''}${r.v?' · 👍 '+r.v:''}</div>${r.ded?`<div class="ded">💬 ${esc(r.ded)}</div>`:''}${rep(r)}<div class="row">${rej===r.id?'<div style="width:100%">¿Por qué no?</div>'+Object.entries(WHY).map(([k,t])=>`<button data-a="no" data-why="${k}" data-i="${r.id}">${t}</button>`).join('')+btn(r,'back','↩ Volver'):b+(r.ded&&!r.dok?btn(r,'dok','Mostrar dedicatoria'):'')}</div></div>`;
+const card=(r,b)=>`<div class="card tk${r.vip?' vip':''}"><div class="top"><div class="ttl">${r.vip?'<span class="tag">⚡ VIP</span> ':''}${esc(r.song)}</div><div class="price">${r.free?'🎁':'$'+r.price}</div></div><div class="m">🙋 ${esc(r.name)}${r.until&&['nueva','pagar'].includes(r.st)?' · ⏱ <span data-u="'+r.until+'"></span>':''}${r.v?' · 👍 '+r.v:''}</div>${r.ded?`<div class="ded">💬 ${esc(r.ded)}</div>`:''}${rep(r)}<div class="row">${rej===r.id?'<div style="width:100%">¿Por qué no?</div>'+Object.entries(WHY).map(([k,t])=>`<button data-a="no" data-why="${k}" data-i="${r.id}">${t}</button>`).join('')+btn(r,'back','↩ Volver'):b+(r.ded&&!r.dok?btn(r,'dok','Mostrar dedicatoria'):'')}</div></div>`;
 function hero(){const n=by('sonando')[0];return `<div class="hero${n?' on':''}"><div class="bars">${'<i></i>'.repeat(5)}</div><div style="flex:1;min-width:0"><small>${n?'SONANDO AHORA':'LA PISTA ES TUYA'}</small><div class="ttl">${n?esc(n.song):'Nada sonando desde pedidos'}</div>${n?`<small>🙋 ${esc(n.name)}</small>`:''}</div>${n?btn(n,'done','✔ Ya sonó','ok'):''}</div>`}
 const IDLE=['Todo tranquilo, jefe. Suelta un temazo 🎛️','La pista es tuya, yo vigilo los pedidos 👀','Si no piden nada, muestra el QR en la pantalla 📲','Toma agua, que la noche es larga 💧','Ese mix está quedando fino 🔥','Yo aquí, haciendo guardia en la cabina 🤖'];
 function botDj(){
@@ -410,7 +433,7 @@ function client(){
  const watch=id=>{if(watching[id])return;watching[id]=1;unsubs.push(F.onSnapshot(F.doc(db,'pedidos',id),d=>{
   if(d.exists())own[id]={...d.data(),id};else if(!d.metadata.fromCache)delete own[id];build()},fail))};
  me.ids=me.ids.filter(i=>typeof i==='string');me.ids.slice(-10).forEach(watch);
- unsubs.push(F.onSnapshot(est,d=>{
+ unsubs.push(F.onSnapshot(est,d=>{S.vista=1;
   if(!d.exists()){S.open=0;status('El DJ todavía no abre los pedidos.');return draw()}
   status('');pub=d.data();
   for(const k of['open','mode','deuna','account','social','wait','pay','limit','frases','top'])S[k]=pub[k];
