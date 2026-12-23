@@ -109,7 +109,7 @@ body:not(.djv) .col{margin-top:12px}
 </div></section>
 
 <section id="led"></section>
-<div id="aviso" hidden role="alertdialog" aria-label="Aviso de pago"><div class="card"><div style="font-size:34px">🎶</div><b>¡Recibido!</b><p>Si el DJ la acepta, aquí te saldrá el QR. Con el pago, tu canción entra a la lista 😉</p><button class="p" onclick="$('aviso').hidden=true">Entendido 👍</button></div></div>
+<div id="aviso" hidden role="alertdialog" aria-label="Aviso de pago"><div class="card"><div style="font-size:34px">🎶</div><b>¡Recibido!</b><p>Si el DJ la acepta, aquí te saldrá el QR. Con el pago, tu canción entra a la lista 😉</p><p id="avflow" style="font-weight:700"></p><button class="p" onclick="$('aviso').hidden=true">Entendido 👍</button></div></div>
 <div id="tour" hidden role="dialog" aria-label="Guía de Bit"><div id="tbot"></div><div class="card" id="ttext"></div><div class="m" id="tdots"></div><button class="p" id="tnext"></button><button id="tskip">Saltar</button></div>
 
 
@@ -148,6 +148,13 @@ const PH={
  puesta:['¡Qué temazo! ¿Vamos por otro? 😎','La noche sigue, pide la siguiente 🔥'],
  no:['Tienes más temazos, prueba con otro 🙌','La siguiente puede ser la buena 😉'],
  vencida:['Todavía hay noche: pídela otra vez 🔥']};
+const FLOW=['¡Wepa! Tu tema pasó el filtro. Ahora ponle flow 🔥','Acho, no es gasto: es inversión en perreo 📈','El DJ dijo que sí. No lo dejes en visto, baby 👀','Tu corillo está ready… ¿y tu canción? 😏'];
+PH.libre.push('¡Dímelo, mi gente! ¿Qué vamos a janguear hoy? 🎧','Esto está a fuego, pide la tuya, let\'s go 🚀','Con ese temita se prende el party 🎉');
+PH.nueva.push('Acho, qué brutal ese gusto musical 😎','Tranqui, baby, tu canción viene en camino ⏳','Con ese temita se prende el party 🎉');
+PH.pagar.push(...FLOW);
+PH.lista.push('Tranqui, baby, tu canción viene en camino ⏳');
+PH.sonando.push('¡Wepaaa! Suena lo tuyo, rompe la pista 🕺');
+const flow=id=>FLOW[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%FLOW.length];
 let turn=0,shown=0;
 const CANTA=['🎤 ♪ Pide tu temita, no te quedes sentadito, que la pista te reclama un pasito ♪','🎤 ♪ Sube la mano, baja la pena, hoy tu canción es la que suena ♪','🎤 ♪ Una pa’ ti, una pa’ mí, la noche empieza cuando pides aquí ♪','🎤 ♪ Na na na… estoy tarareando «Gasolina». ¿La pedimos? ♪','🎤 ♪ Si me miras bailando, no te rías, que ensayé todo el día ♪','🎤 ♪ Lara lará… se me pegó «Danza Kuduro» 🕺','🎤 ♪ Dale que dale, que no se apague, que con tu tema esto ya se arme ♪'];
 let cur='',curTurn=-1;
@@ -180,7 +187,7 @@ $('send').onclick=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}const
  if(banned(a+' '+b))return say('Ese tema no va en este evento. ¿Probamos otro?');
  const act=S.reqs.filter(r=>me.ids.includes(r.id)&&['nueva','pagar','revisar','lista'].includes(r.st)).length;
  if(act>=S.limit)return say('Ya tienes '+act+' pedidos en camino. Aguanta un ratito 😉');
- me.ids.push(add(n||'Anónimo',b?[a,b]:[a],$('ded').value.trim()).id);['song','song2','ded'].forEach(i=>$(i).value='');$('vip').checked=false;$('sug').innerHTML='';party();draw();$('aviso').hidden=false};
+ me.ids.push(add(n||'Anónimo',b?[a,b]:[a],$('ded').value.trim()).id);['song','song2','ded'].forEach(i=>$(i).value='');$('vip').checked=false;$('sug').innerHTML='';party();draw();$('avflow').textContent=FLOW[(me.nf=(me.nf||0)+1)%2?1:3];$('aviso').hidden=false};
 const WHY={sono:'Esa ya sonó hace poco',tarde:'Ahora no, pídela más tarde',fiesta:'No va con esta fiesta',notengo:'No tengo esa canción'};
 let rej=null,seenSt={};
 const STEP={nueva:0,pagar:1,revisar:1,lista:2,sonando:3,puesta:3};
@@ -198,7 +205,7 @@ function drawPub(){
   if(r.st==='vencida')return x+`<div class="m">Se acabó el tiempo. No se cobra nada.</div><div class="row"><button data-a="ok" data-i="${r.id}">Entendido</button></div></div>`;
   x+='<div class="steps">'+['Enviada','Aceptada','Pagada','Sonando'].map((s,i)=>`<i class="${i<=STEP[r.st]?'on':''}">${s}</i>`).join('')+'</div>';
   if(r.st==='nueva')x+='<div class="ojo">⏳ Cuando el DJ la acepte, podrás pagar aquí.</div>';
-  if(r.st==='pagar')x+=`<div class="ojo">💙 Un último paso: con tu pago, la canción entra a la lista.</div><div>${esc(M().msg)}</div><div class="big">$${r.price}</div><div style="text-align:center;margin:8px 0"><b>Paga con Deuna</b><br><img ${QR?'':'hidden'} src="${QR}" alt="QR de Deuna" style="width:220px;max-width:100%;border-radius:12px;margin:6px 0"><div class="m">No necesitas ir a la cabina: paga $${r.price} desde aquí y yo te aviso.</div>${/^https:\/\//i.test(S.deuna)?`<p style="margin-top:8px"><a href="${esc(S.deuna)}" target="_blank" rel="noopener" style="color:#6aa8ff;font-weight:700">Pagar con link de Deuna ›</a></p>`:S.deuna?`<div class="big">${esc(S.deuna)}</div><div class="m">Número de Deuna</div>`:""}</div><div class="m">${S.account?'O transfiere a: '+esc(S.account)+' · ':''}quedan <span data-u="${r.until}"></span></div><input id="payer${r.id}" placeholder="¿A nombre de quién salió el pago?" maxlength="40" style="margin:8px 0 0"><div class="row"><button class="ok" data-a="sent" data-i="${r.id}">Ya pagué</button></div>`;
+  if(r.st==='pagar')x+=`<div class="ojo"><b>${flow(r.id)}</b><br>💙 Un último paso: con tu pago, la canción entra a la lista.</div><div>${esc(M().msg)}</div><div class="big">$${r.price}</div><div style="text-align:center;margin:8px 0"><b>Paga con Deuna</b><br><img ${QR?'':'hidden'} src="${QR}" alt="QR de Deuna" style="width:220px;max-width:100%;border-radius:12px;margin:6px 0"><div class="m">No necesitas ir a la cabina: paga $${r.price} desde aquí y yo te aviso.</div>${/^https:\/\//i.test(S.deuna)?`<p style="margin-top:8px"><a href="${esc(S.deuna)}" target="_blank" rel="noopener" style="color:#6aa8ff;font-weight:700">Pagar con link de Deuna ›</a></p>`:S.deuna?`<div class="big">${esc(S.deuna)}</div><div class="m">Número de Deuna</div>`:""}</div><div class="m">${S.account?'O transfiere a: '+esc(S.account)+' · ':''}quedan <span data-u="${r.until}"></span></div><input id="payer${r.id}" placeholder="¿A nombre de quién salió el pago?" maxlength="40" style="margin:8px 0 0"><div class="row"><button class="ok" data-a="sent" data-i="${r.id}">Ya pagué</button></div>`;
   if(r.st==='revisar')x+='<div class="m">El DJ está revisando tu pago…</div>';
   if(r.st==='lista'){const n=q.indexOf(r);x+=`<div class="m">${n?'Faltan '+n+' para la tuya':'¡La tuya es la siguiente!'}</div>`}
   if(r.st==='puesta')x+='<div class="m">Ya sonó. ¡Gracias! 🎶</div>';
