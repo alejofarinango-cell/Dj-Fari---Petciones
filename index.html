@@ -238,16 +238,25 @@ function drawLive(){
 const STEP={nueva:0,pagar:1,revisar:1,lista:2,sonando:3,puesta:3};
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 const tick=()=>document.querySelectorAll('[data-u]').forEach(e=>e.textContent=left(+e.dataset.u));
-// Coleccionables: para sumar uno nuevo, subir story-N.jpg y añadir una línea aquí [letra, color, tamaño línea, tamaño canción]
-const COL=[['inter',900,'#f6e96b',122,180],['anton',400,'#4ff0ff',135,205],['montserrat',900,'#c8ff4d',106,170],['poppins',800,'#ffb347',116,190],['archivo',400,'#ff7b6b',108,180],['lilita',400,'#8fffe0',132,205]];
+// Coleccionables: para sumar uno, subir story-N.jpg (fondo sin canción) y añadir una línea [estilo, color, brillo]. Estilo 0 = derretida, 1 = revista
+const COL=[[0,'#ff3e28','#ff140a'],[0,'#3ca0ff','#0050ff'],[0,'#46eb82','#00aa50'],[0,'#ffbc28','#e67800'],[1,'#e81e22'],[1,'#1c78ff'],[1,'#1ecd69'],[1,'#f5aa14']];
 let hs={song:'',file:null,n:0,k:0};
-function texto(x,t,y,size,font){do{x.font=`${size}px ${font}`;size-=4}while(x.measureText(t).width>960&&size>40);while(x.measureText(t).width>960&&t.length>4)t=t.slice(0,-2)+'…';x.fillText(t,540,y)}
+const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]};
+function partir(t){if(t.length<=12||!t.includes(' '))return [t];const p=t.split(' ');let m;for(let i=1;i<p.length;i++){const l=[p.slice(0,i).join(' '),p.slice(i).join(' ')],n=Math.max(l[0].length,l[1].length);if(!m||n<m[0])m=[n,l]}return m[1]}
+function titulo(t,color,top,alto,ancho){const [L,x]=lienzo(1080,760),ls=partir(t),gap=22,h=(alto-gap*(ls.length-1))/ls.length;
+ ls.forEach((w,i)=>{const [c,g]=lienzo(10,10);g.font='400px ST';const m=g.measureText(w),l=m.actualBoundingBoxLeft,a=m.actualBoundingBoxAscent;c.width=Math.ceil(l+m.actualBoundingBoxRight)||1;c.height=Math.ceil(a+m.actualBoundingBoxDescent)||1;g.font='400px ST';g.fillStyle=color;g.fillText(w,l,a);
+  const dw=Math.min(ancho,c.width*h/c.height*1.25);x.drawImage(c,540-dw/2,top+i*(h+gap),dw,h)});return L}
+function derretir(L){const [a,x]=lienzo(1080,760),[b,y]=lienzo(1080,760);for(let j=0;j<760;j+=2)x.drawImage(L,0,j,1080,2,-14*Math.sin(j/70+1.5),j,1080,2);for(let i=0;i<1080;i+=2)y.drawImage(a,i,0,2,760,i,-22*Math.sin(i/105+1),2,760);return b}
+function artista(x,t,y,px){let sp=12,w;const mide=()=>{x.font=`900 ${px}px SA`;w=[...t].reduce((s,c)=>s+x.measureText(c).width+sp,-sp)};mide();while(w>980&&px>24){px-=2;sp=Math.max(2,sp-1);mide()}
+ let p=540-w/2;x.textAlign='left';x.textBaseline='alphabetic';x.shadowColor='#000';x.shadowBlur=18;x.fillStyle='#f2eee6';for(const c of t){x.fillText(c,p,y);p+=x.measureText(c).width+sp}x.shadowBlur=0}
 async function pinta(){const n=++hs.n;hs.file=null;$('hshare').hidden=true;$('himg').removeAttribute('src');$('hnum').textContent='Cargando…';
- const k=hs.k,[f,w,color,s1,s2]=COL[k];
- try{const img=new Image();img.src=`story-${k+1}.jpg`;const ff=new FontFace('S'+k,`url(font-${f}.woff2)`),ar=new FontFace('SA','url(font-artista.woff2)');document.fonts.add(ff);document.fonts.add(ar);
+ const k=hs.k,[estilo,color,brillo]=COL[k];
+ try{const img=new Image();img.src=`story-${k+1}.jpg`;const ff=new FontFace('ST','url(font-anton.woff2)'),ar=new FontFace('SA','url(font-inter.woff2)',{weight:'900'});document.fonts.add(ff);document.fonts.add(ar);
   await Promise.all([img.decode(),ff.load(),ar.load()]);if(n!==hs.n)return;
-  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');x.drawImage(img,0,0);x.textAlign='center';x.textBaseline='middle';
-  const [t,...a]=hs.song.split(/\s+[–—-]\s+/);x.fillStyle='#fff';texto(x,t.toUpperCase(),170+2*s1+s2/2,s2,'S'+k);if(a.length){x.fillStyle=color;texto(x,a.join(' - ').toUpperCase(),706,50,'SA')}
+  const [c,x]=lienzo(1080,1920);x.drawImage(img,0,0);
+  let [t,...a]=hs.song.split(/\s+[–—-]\s+/);t=t.trim().toUpperCase();
+  if(estilo){x.drawImage(titulo(t,color,215,360,990),0,0)}else{const L=derretir(titulo(t,color,185,370,900));x.shadowColor=brillo;x.shadowBlur=55;x.drawImage(L,0,0);x.shadowBlur=25;x.drawImage(L,0,0);x.shadowBlur=0}
+  if(a.length)artista(x,a.join(' - ').toUpperCase(),estilo?643:629,estilo?44:40);
   c.toBlob(b=>{if(n!==hs.n||!b)return;hs.file=new File([b],'mi-historia-djfari.jpg',{type:'image/jpeg'});URL.revokeObjectURL($('himg').src);$('himg').src=URL.createObjectURL(b);$('hnum').textContent=`✨ Coleccionable ${k+1} de ${COL.length}`;
    $('hshare').hidden=!(navigator.canShare&&navigator.canShare({files:[hs.file]}))},'image/jpeg',.92)}
  catch(e){if(n===hs.n)$('hnum').textContent='No se pudo cargar. Revisa tu internet e intenta otra vez.'}}
